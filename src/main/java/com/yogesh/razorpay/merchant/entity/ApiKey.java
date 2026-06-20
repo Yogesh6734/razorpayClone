@@ -2,12 +2,18 @@ package com.yogesh.razorpay.merchant.entity;
 
 import com.yogesh.razorpay.common.enums.Environment;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "api_key")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class ApiKey {
 
     @Id
@@ -24,11 +30,15 @@ public class ApiKey {
     @Column(nullable = false, length = 200)
     private String keySecretHash;
 
+    @Column(length = 200)
+    private String previousKeySecretHash;
+
     @Column(nullable = false, length = 10)
     @Enumerated(EnumType.STRING)
     private Environment environment;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean enabled= true;
 
     private LocalDateTime lastUsedAt;

@@ -9,6 +9,11 @@ import java.util.UUID;
 
 @Entity
 @Table(name="merchant")
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Merchant {
 
     @Id
@@ -36,6 +41,7 @@ public class Merchant {
 
     @Column(nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private MerchantStatus status= MerchantStatus.PENDING_KYC;
 
     @Column(length = 20)
