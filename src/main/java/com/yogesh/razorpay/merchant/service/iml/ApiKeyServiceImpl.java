@@ -14,19 +14,23 @@ import com.yogesh.razorpay.merchant.service.ApiKeyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional(readOnly = true)
 public class ApiKeyServiceImpl implements ApiKeyService {
 
     private final ApiKeyRepository apiKeyRepository;
     private  final MerchantRepository merchantRepository;
 
     @Override
+    @Transactional
     public ApiKeyCreateResponse create(UUID merchantId, CreateApiKeyRequest request) {
 
         Merchant merchant = merchantRepository.findById(merchantId).orElseThrow(
@@ -51,6 +55,43 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
     @Override
     public List<ApiKeyResponse> getMerchantApiKeys(UUID merchantId) {
-        return List.of();
+        return apiKeyRepository.findByMerchant_Id(merchantId).stream()
+                .map(apiKey ->
+                        new ApiKeyResponse(
+                                apiKey.getId(),
+                                apiKey.getKeyId(),
+                                apiKey.getEnvironment(),
+                                apiKey.isEnabled(),
+                                apiKey.getLastUsedAt(), null))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void disableMerchantApiKey(UUID merchantId, UUID keyId) {
+        ApiKey key = apiKeyRepository.findByIdAndMerchant_Id(keyId, merchantId)
+//                .filter(k -> k.getMerchant().getId().equals(merchantId))
+                .orElseThrow(() -> new ResourceNotFoundException("ApiKey", keyId));
+
+        key.setEnabled(false);
+    }
+
+    @Override
+    @Transactional
+    public ApiKeyCreateResponse rotateMerchantApiKey(UUID merchantId, UUID keyId) {
+        ApiKey apiKey = apiKeyRepository.findByIdAndMerchant_Id(keyId, merchantId)
+//                .filter(k -> k.getMerchant().getId().equals(merchantId))
+                .orElseThrow(() -> new ResourceNotFoundException("ApiKey", keyId));
+        String newRawSecret = RandomizerUtil.randomBase64(40);
+
+        apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
+        apiKey.setKeySecretHash(newRawSecret);
+        apiKey.setRotatedAt(LocalDateTime.now());
+        apiKey.setGracePeriodExpiresAt(LocalDateTime.now().plusHours(24));
+
+        apiKey = apiKeyRepository.save(apiKey);
+
+        return new ApiKeyCreateResponse(apiKey.getId(), apiKey.getKeyId(), newRawSecret, apiKey.getEnvironment());
+
     }
 }
