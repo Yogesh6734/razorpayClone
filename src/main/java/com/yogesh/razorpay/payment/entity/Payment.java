@@ -4,6 +4,7 @@ import com.yogesh.razorpay.common.Money;
 import com.yogesh.razorpay.common.enums.PaymentMethod;
 import com.yogesh.razorpay.common.enums.PaymentStatus;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.Length;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.processing.SQL;
@@ -15,6 +16,11 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "payment")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class Payment {
 
     @Id
