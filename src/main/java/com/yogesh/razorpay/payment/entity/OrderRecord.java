@@ -1,6 +1,7 @@
 package com.yogesh.razorpay.payment.entity;
 
-import com.yogesh.razorpay.common.Money;
+import com.yogesh.razorpay.common.entity.BaseEntity;
+import com.yogesh.razorpay.common.entity.Money;
 import com.yogesh.razorpay.common.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,13 +13,17 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
-@Table(name = "order_record")
+@Table(name = "order_record"
+,indexes = {
+        @Index(name = "idx_order_id_merchant_id", columnList = "id, merchant_id"),
+        @Index(name = "idx_order_merchant_id", columnList = "merchant_id")
+})
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class OrderRecord {
+public class OrderRecord extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -37,6 +42,7 @@ public class OrderRecord {
     private OrderStatus orderStatus = OrderStatus.CREATED;
 
     @Column(nullable = false)
+    @Builder.Default
     private Integer attempts = 0;
 
     @JdbcTypeCode((SqlTypes.JSON))

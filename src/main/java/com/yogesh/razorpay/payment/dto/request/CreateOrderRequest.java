@@ -1,6 +1,6 @@
 package com.yogesh.razorpay.payment.dto.request;
 
-import com.yogesh.razorpay.common.Money;
+import com.yogesh.razorpay.common.entity.Money;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 

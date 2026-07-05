@@ -8,6 +8,7 @@ import com.yogesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.yogesh.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.yogesh.razorpay.merchant.entity.ApiKey;
 import com.yogesh.razorpay.merchant.entity.Merchant;
+import com.yogesh.razorpay.merchant.mapper.ApiKeyMapper;
 import com.yogesh.razorpay.merchant.repository.ApiKeyRepository;
 import com.yogesh.razorpay.merchant.repository.MerchantRepository;
 import com.yogesh.razorpay.merchant.service.ApiKeyService;
@@ -27,7 +28,8 @@ import java.util.UUID;
 public class ApiKeyServiceImpl implements ApiKeyService {
 
     private final ApiKeyRepository apiKeyRepository;
-    private  final MerchantRepository merchantRepository;
+    private final MerchantRepository merchantRepository;
+    private final ApiKeyMapper apiKeyMapper;
 
     @Override
     @Transactional
@@ -50,20 +52,12 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         apiKey = apiKeyRepository.save(apiKey);
 
         return new ApiKeyCreateResponse(apiKey.getId(), keyId, rawSecret, request.environment());
-
     }
 
     @Override
     public List<ApiKeyResponse> getMerchantApiKeys(UUID merchantId) {
-        return apiKeyRepository.findByMerchant_Id(merchantId).stream()
-                .map(apiKey ->
-                        new ApiKeyResponse(
-                                apiKey.getId(),
-                                apiKey.getKeyId(),
-                                apiKey.getEnvironment(),
-                                apiKey.isEnabled(),
-                                apiKey.getLastUsedAt(), null))
-                .toList();
+//        return null;
+        return apiKeyMapper.toResponseList(apiKeyRepository.findByMerchant_Id(merchantId));
     }
 
     @Override
@@ -82,8 +76,10 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         ApiKey apiKey = apiKeyRepository.findByIdAndMerchant_Id(keyId, merchantId)
 //                .filter(k -> k.getMerchant().getId().equals(merchantId))
                 .orElseThrow(() -> new ResourceNotFoundException("ApiKey", keyId));
-        String newRawSecret = RandomizerUtil.randomBase64(40);
 
+        if(!apiKey.isEnabled()) throw new RuntimeException("Cannot rotate a disabled API key");
+
+        String newRawSecret = RandomizerUtil.randomBase64(40);
         apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
         apiKey.setKeySecretHash(newRawSecret);
         apiKey.setRotatedAt(LocalDateTime.now());

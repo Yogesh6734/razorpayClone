@@ -1,7 +1,7 @@
 package com.yogesh.razorpay.operations.entity;
 
-import com.sun.jdi.request.MonitorWaitedRequest;
-import com.yogesh.razorpay.common.Money;
+import com.yogesh.razorpay.common.entity.BaseEntity;
+import com.yogesh.razorpay.common.entity.Money;
 import com.yogesh.razorpay.common.enums.SettlementStatus;
 import jakarta.persistence.*;
 
@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "settlement")
-public class Settlement {
+public class Settlement extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

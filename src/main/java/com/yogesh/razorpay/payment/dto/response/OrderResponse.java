@@ -1,8 +1,7 @@
 package com.yogesh.razorpay.payment.dto.response;
 
-import com.yogesh.razorpay.common.Money;
+import com.yogesh.razorpay.common.entity.Money;
 import com.yogesh.razorpay.common.enums.OrderStatus;
-import com.yogesh.razorpay.payment.service.OrderService;
 
 import java.time.LocalDateTime;
 import java.util.Map;

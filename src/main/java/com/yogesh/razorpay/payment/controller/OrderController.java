@@ -2,8 +2,8 @@ package com.yogesh.razorpay.payment.controller;
 
 import com.yogesh.razorpay.payment.dto.request.CreateOrderRequest;
 import com.yogesh.razorpay.payment.dto.response.OrderResponse;
-import com.yogesh.razorpay.payment.repository.OrderRepository;
 import com.yogesh.razorpay.payment.service.OrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +24,7 @@ public class OrderController {
     UUID merchantId = UUID.fromString("cdc91c21-746d-49b4-8098-c7a0996ae99e");
 
     @PostMapping
-    public ResponseEntity< OrderResponse> create(@RequestBody CreateOrderRequest request){
+    public ResponseEntity< OrderResponse> create(@RequestBody @Valid CreateOrderRequest request){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(orderService.create(merchantId, request));
     }
