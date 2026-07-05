@@ -1,12 +1,12 @@
 package com.yogesh.razorpay.payment.entity;
 
-import com.yogesh.razorpay.common.Money;
+import com.yogesh.razorpay.common.entity.BaseEntity;
+import com.yogesh.razorpay.common.entity.Money;
 import com.yogesh.razorpay.common.enums.PaymentMethod;
 import com.yogesh.razorpay.common.enums.PaymentStatus;
 import jakarta.persistence.*;
-import org.hibernate.Length;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.processing.SQL;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
@@ -14,8 +14,17 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
-@Table(name = "payment")
-public class Payment {
+@Table(name = "payment"
+, indexes = {
+        @Index(name = "idx_payment_order_id", columnList = "order_id"),
+        @Index(name = "idx_payment_merchant_id", columnList = "merchant_id")
+})
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class Payment extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

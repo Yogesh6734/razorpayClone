@@ -1,11 +1,13 @@
 package com.yogesh.razorpay.merchant.service.iml;
 
+import com.yogesh.razorpay.common.enums.MerchantStatus;
 import com.yogesh.razorpay.common.enums.UserRole;
 import com.yogesh.razorpay.common.exception.DuplicateResourceException;
 import com.yogesh.razorpay.merchant.dto.request.MerchantSignUpRequest;
 import com.yogesh.razorpay.merchant.dto.response.MerchantResponse;
 import com.yogesh.razorpay.merchant.entity.AppUser;
 import com.yogesh.razorpay.merchant.entity.Merchant;
+import com.yogesh.razorpay.merchant.mapper.MerchantMapper;
 import com.yogesh.razorpay.merchant.repository.AppUserRepository;
 import com.yogesh.razorpay.merchant.repository.MerchantRepository;
 import com.yogesh.razorpay.merchant.service.AuthService;
@@ -21,6 +23,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final AppUserRepository appUserRepository;
     private final MerchantRepository merchantRepository;
+    private final MerchantMapper merchantMapper;
 
     @Override
     @Transactional
@@ -29,12 +32,8 @@ public class AuthServiceImpl implements AuthService {
             throw new DuplicateResourceException("Merchant with email " + request.email() + " already exists", "DUPLICATE_MERCHANT_EMAIL");
         }
 
-        Merchant merchant = Merchant.builder()
-                .businessName(request.businessName())
-                .businessType(request.businessType())
-                .name(request.email())
-                .email(request.email())
-                .build();
+        Merchant merchant = merchantMapper.toEntityFromSignUpRequest(request);
+        merchant.setStatus(MerchantStatus.PENDING_KYC);
 
         merchantRepository.save(merchant);
 
@@ -47,8 +46,6 @@ public class AuthServiceImpl implements AuthService {
 
         appUserRepository.save(appUser);
 
-        return new MerchantResponse(merchant.getId(),merchant.getName(),
-                merchant.getEmail(), merchant.getBusinessName(),
-                merchant.getBusinessType(),merchant.getStatus());
+        return merchantMapper.toResponse(merchant);
     }
 }
