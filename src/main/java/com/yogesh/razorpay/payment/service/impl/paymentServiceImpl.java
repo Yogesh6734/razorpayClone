@@ -1,6 +1,7 @@
 package com.yogesh.razorpay.payment.service.impl;
 
 import com.yogesh.razorpay.common.enums.OrderStatus;
+import com.yogesh.razorpay.common.enums.PaymentEvent;
 import com.yogesh.razorpay.common.enums.PaymentStatus;
 import com.yogesh.razorpay.common.exception.BusinessRuleViolationException;
 import com.yogesh.razorpay.common.exception.ResourceNotFoundException;
@@ -15,11 +16,13 @@ import com.yogesh.razorpay.payment.mapper.PaymentMapper;
 import com.yogesh.razorpay.payment.repository.OrderRepository;
 import com.yogesh.razorpay.payment.repository.PaymentRepository;
 import com.yogesh.razorpay.payment.service.PaymentService;
+import com.yogesh.razorpay.payment.statemachine.PaymentTransitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -31,6 +34,7 @@ public class paymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentGatewayRouter paymentGatewayRouter;
     private final PaymentMapper paymentMapper;
+    private final PaymentTransitionService paymentTransitionService;
 
     @Override
     @Transactional
@@ -71,7 +75,8 @@ public class paymentServiceImpl implements PaymentService {
                 payment.setProcessorReference(pending.registrationRef());
             }
             case PaymentResult.Failure failure -> {
-                payment.setStatus(PaymentStatus.FAILED);
+                paymentTransitionService.apply(payment, PaymentEvent.AUTHORIZE_FAIL);
+//                payment.setStatus(PaymentStatus.FAILED);
                 payment.setErrorCode(failure.errorCode());
                 payment.setErrorDescription(failure.errorDescription());
             }
@@ -90,17 +95,22 @@ public class paymentServiceImpl implements PaymentService {
 
         Payment payment = paymentRepository.findByIdAndMerchantId(paymentId,merchantId).
                 orElseThrow(() -> new ResourceNotFoundException("Payment",paymentId));
-
-        payment.setStatus(PaymentStatus.CAPTURING);
+        paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_REQUEST);
 
         PaymentResult paymentResult = paymentGatewayRouter.capture(payment.getMethod(),paymentId);
 
         if(paymentResult instanceof PaymentResult.Success success){
-
+            paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_SUCCESS);
+            payment.setCapturedAt(LocalDateTime.now());
+            log.info("Payment captured, paymentId: {}", paymentId);
         } else if (paymentResult instanceof PaymentResult.Failure failure) {
-
+            paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_FAIL);
+            payment.setErrorCode(failure.errorCode());
+            payment.setErrorDescription(failure.errorDescription());
+            log.warn("Payment captured failed, paymentId: {}", paymentId);
         }
 
-        return null;
+        payment = paymentRepository.save(payment);
+        return paymentMapper.toResponse(payment);
     }
 }
