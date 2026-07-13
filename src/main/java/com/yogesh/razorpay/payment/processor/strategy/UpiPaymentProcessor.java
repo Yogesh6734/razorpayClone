@@ -4,7 +4,9 @@ import com.yogesh.razorpay.common.util.RandomizerUtil;
 import com.yogesh.razorpay.payment.processor.PaymentProcessor;
 import com.yogesh.razorpay.payment.processor.dto.PaymentProcessorRequest;
 import com.yogesh.razorpay.payment.processor.dto.PaymentProcessorResponse;
+import org.springframework.stereotype.Component;
 
+//@Component
 public class UpiPaymentProcessor implements PaymentProcessor {
     @Override
     public PaymentProcessorResponse charge(PaymentProcessorRequest request) {
@@ -19,8 +21,8 @@ public class UpiPaymentProcessor implements PaymentProcessor {
         }
 
         String processorReference = "UPI_PROCESSOR_" + RandomizerUtil.randomBase64(16);
-        String bankRef = "BANK_REF_" + RandomizerUtil.randomBase64(16);
+//        String bankRef = "BANK_REF_" + RandomizerUtil.randomBase64(16);
 
-        return new PaymentProcessorResponse.Success(processorReference,bankRef);
+        return new PaymentProcessorResponse.Pending(processorReference);
     }
 }

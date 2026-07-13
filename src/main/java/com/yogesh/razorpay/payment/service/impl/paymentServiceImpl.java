@@ -81,6 +81,7 @@ public class paymentServiceImpl implements PaymentService {
                 payment.setErrorDescription(failure.errorDescription());
             }
             case PaymentResult.Success success -> {
+                log.warn("Invalid state");
             }
         }
 

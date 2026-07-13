@@ -1,13 +1,20 @@
 package com.yogesh.razorpay.vault.entity;
 
 import com.yogesh.razorpay.common.entity.BaseEntity;
+import com.yogesh.razorpay.common.enums.CardBrand;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "vault_card")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class VaultCard extends BaseEntity {
 
     @Id
@@ -27,7 +34,7 @@ public class VaultCard extends BaseEntity {
     private byte[] encryptedDek;
 
     @Column(nullable = false)
-    private String brand;
+    private CardBrand brand;
 
     @Column(nullable = false)
     private String expiryMonth;
