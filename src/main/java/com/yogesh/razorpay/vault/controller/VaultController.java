@@ -1,5 +1,6 @@
 package com.yogesh.razorpay.vault.controller;
 
+import com.yogesh.razorpay.merchant.security.MerchantContext;
 import com.yogesh.razorpay.vault.dto.request.TokenizeRequest;
 import com.yogesh.razorpay.vault.dto.response.TokenizeResponse;
 import com.yogesh.razorpay.vault.service.VaultService;
@@ -20,11 +21,11 @@ import java.util.UUID;
 public class VaultController {
 
     private final VaultService vaultService;
-    UUID merchantId = UUID.fromString("f3e1c8d2-4b6a-4c9e-9f1b-2d3e4f5a6b7c");
+    private final MerchantContext merchantContext;
 
     @PostMapping("/tokenize")
     public ResponseEntity<TokenizeResponse> tokenize(@RequestBody @Valid TokenizeRequest tokenizeRequest) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(vaultService.tokenize(tokenizeRequest,merchantId));
+                .body(vaultService.tokenize(tokenizeRequest,merchantContext.getMerchantId()));
     }
 }

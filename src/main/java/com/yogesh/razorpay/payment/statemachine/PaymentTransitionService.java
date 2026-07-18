@@ -21,9 +21,6 @@ public class PaymentTransitionService {
     public PaymentStatus apply(Payment payment, PaymentEvent event){
 
         PaymentStatus next = paymentStateMachine.transition(payment.getStatus(), event);
-
-        payment.setStatus(next);
-
         PaymentTransitionLog log = PaymentTransitionLog.builder()
                 .payment(payment)
                 .fromStatus(payment.getStatus())
@@ -33,6 +30,7 @@ public class PaymentTransitionService {
                 .occurredAt(LocalDateTime.now())
                 .build();
 
+        payment.setStatus(next);
         paymentTransitionLogRepository.save(log);
         return next;
 

@@ -1,6 +1,7 @@
 package com.yogesh.razorpay.payment.controller;
 
 
+import com.yogesh.razorpay.merchant.security.MerchantContext;
 import com.yogesh.razorpay.payment.dto.request.PaymentInitRequest;
 import com.yogesh.razorpay.payment.dto.response.PaymentResponse;
 import com.yogesh.razorpay.payment.service.PaymentService;
@@ -18,18 +19,17 @@ import java.util.UUID;
 public class PaymentController {
 
     private final PaymentService paymentService;
-
-    UUID merchantId = UUID.fromString("cdc91c21-746d-49b4-8098-c7a0996ae99e");
+    private final MerchantContext merchantContext;
 
     @PostMapping
     public ResponseEntity<PaymentResponse> initiate(@RequestBody @Valid PaymentInitRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(
-                paymentService.initiate(merchantId,request)
+                paymentService.initiate(merchantContext.getMerchantId(),request)
         );
     }
 
     @PostMapping("/{paymentId}/capture")
     public ResponseEntity<PaymentResponse> capture(@PathVariable UUID paymentId) {
-        return ResponseEntity.ok(paymentService.capture(merchantId,paymentId));
+        return ResponseEntity.ok(paymentService.capture(merchantContext.getMerchantId(),paymentId));
     }
 }
