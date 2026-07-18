@@ -1,5 +1,6 @@
 package com.yogesh.razorpay.payment.controller;
 
+import com.yogesh.razorpay.merchant.security.MerchantContext;
 import com.yogesh.razorpay.payment.dto.request.CreateOrderRequest;
 import com.yogesh.razorpay.payment.dto.response.OrderResponse;
 import com.yogesh.razorpay.payment.service.OrderService;
@@ -20,12 +21,11 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
-
-    UUID merchantId = UUID.fromString("cdc91c21-746d-49b4-8098-c7a0996ae99e");
+    private final MerchantContext merchantContext;
 
     @PostMapping
     public ResponseEntity< OrderResponse> create(@RequestBody @Valid CreateOrderRequest request){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(orderService.create(merchantId, request));
+                .body(orderService.create(merchantContext.getMerchantId(), request));
     }
 }

@@ -6,7 +6,7 @@ import org.hibernate.type.internal.UserTypeJavaTypeWrapper;
 
 @Entity
 @Table(name = "settlement_payment")
-public class SettlementPayment extends BaseEntity{
+public class SettlementPayment extends BaseEntity {
 
     @EmbeddedId
     private SettlementPaymentId settlementPaymentId;
