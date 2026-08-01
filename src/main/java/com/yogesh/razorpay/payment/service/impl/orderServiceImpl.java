@@ -4,6 +4,7 @@ import com.yogesh.razorpay.common.enums.OrderStatus;
 import com.yogesh.razorpay.common.exception.BusinessRuleViolationException;
 import com.yogesh.razorpay.common.exception.DuplicateResourceException;
 import com.yogesh.razorpay.common.exception.ResourceNotFoundException;
+import com.yogesh.razorpay.merchant.service.CustomerService;
 import com.yogesh.razorpay.payment.dto.request.CreateOrderRequest;
 import com.yogesh.razorpay.payment.dto.response.OrderResponse;
 import com.yogesh.razorpay.payment.dto.response.PaymentResponse;
@@ -35,6 +36,7 @@ public class orderServiceImpl implements OrderService {
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final OrderMapper orderMapper;
+    private final CustomerService customerService;
 
     @Value("${payment.order.default-order-expiry-minutes:30}")
     private int defaultOrderExpiryMinutes;
@@ -47,11 +49,23 @@ public class orderServiceImpl implements OrderService {
             throw new DuplicateResourceException("ORDER_RECEIPT_DUPLICATE","Order with receipt already exists: "+ request.receipt());
         }
 
+        UUID customerId = null;
+
+        if(request.customer()!= null){
+            customerId= customerService.findOrCreate(
+                    merchantId,
+                    request.customer().name(),
+                    request.customer().email(),
+                    request.customer().phone()
+            );
+        }
+
         OrderRecord orderRecord = OrderRecord.builder()
                 .receipt(request.receipt())
                 .amount(request.amount())
                 .notes(request.notes())
                 .merchantId(merchantId)
+                .customerId(customerId)
                 .orderStatus(OrderStatus.CREATED)
                 .expiresAt(request.expiresAt()!= null ? request.expiresAt() : LocalDateTime.now().plusMinutes(defaultOrderExpiryMinutes))
         .build();
