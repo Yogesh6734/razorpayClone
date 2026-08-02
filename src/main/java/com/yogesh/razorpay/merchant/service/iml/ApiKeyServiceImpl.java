@@ -3,6 +3,7 @@ package com.yogesh.razorpay.merchant.service.iml;
 
 import com.yogesh.razorpay.common.exception.ResourceNotFoundException;
 import com.yogesh.razorpay.common.util.RandomizerUtil;
+import com.yogesh.razorpay.merchant.cache.ApiKeyCache;
 import com.yogesh.razorpay.merchant.dto.request.CreateApiKeyRequest;
 import com.yogesh.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import com.yogesh.razorpay.merchant.dto.response.ApiKeyResponse;
@@ -32,6 +33,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     private final MerchantRepository merchantRepository;
     private final ApiKeyMapper apiKeyMapper;
     private final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder();
+    private final ApiKeyCache apiKeyCache;
 
     @Override
     @Transactional
@@ -70,6 +72,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .orElseThrow(() -> new ResourceNotFoundException("ApiKey", keyId));
 
         key.setEnabled(false);
+        apiKeyCache.evict(key.getKeyId());
     }
 
     @Override
@@ -89,6 +92,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
         apiKey = apiKeyRepository.save(apiKey);
 
+        apiKeyCache.evict(apiKey.getKeyId());
         return new ApiKeyCreateResponse(apiKey.getId(), apiKey.getKeyId(), newRawSecret, apiKey.getEnvironment());
 
     }
