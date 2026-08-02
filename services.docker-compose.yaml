@@ -4,15 +4,15 @@ services:
     container_name: postgres-db
     environment:
       POSTGRES_DB: razorpay-db
-      POSTGRES_USER: anuj
+      POSTGRES_USER: yogesh
       POSTGRES_PASSWORD: password
     ports:
-      - "5432:5432"
+      - "5431:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U anuj -d razorpay-db" ]
+      test: [ "CMD-SHELL", "pg_isready -U yogesh -d razorpay-db" ]
       interval: 10s
       timeout: 5s
       retries: 5
