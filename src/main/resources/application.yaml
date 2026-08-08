@@ -19,6 +19,8 @@ spring:
       password: ""
 
   kafka:
+    listener:
+      ack-mode: MANUAL
     bootstrap-servers: ${KAFKA_BROKERS:localhost:29092}
     producer:
       acks: all
@@ -39,6 +41,10 @@ spring:
         spring.json.trusted.packages: "com.yogesh.razorpay.*"
         spring.json.use.type.headers: false
         spring.json.value.default.type: java.util.LinkedHashMap
+
+threads:
+  virtual:
+    enabled: true
 
 vault:
   master:
@@ -77,3 +83,8 @@ app:
       order: orders.events
       refund: refund.events
       settlement: settlement.events
+  webhook:
+    delivery:
+      redis-key: "webhook-retry"
+      poll-batch-size: 100
+      signature-header: "X-Razorpay-Signature"

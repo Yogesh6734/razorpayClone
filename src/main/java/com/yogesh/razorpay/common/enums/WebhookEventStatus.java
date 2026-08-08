@@ -1,6 +1,6 @@
 package com.yogesh.razorpay.common.enums;
 
-public enum WebhoolEventStatus {
+public enum WebhookEventStatus {
     PENDING,
     DELIVERED,
     FAILED,
