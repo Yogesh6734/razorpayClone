@@ -2,20 +2,23 @@ package com.yogesh.razorpay.operations.entity;
 
 
 import com.yogesh.razorpay.common.entity.BaseEntity;
-import com.yogesh.razorpay.common.enums.WebhoolEventStatus;
+import com.yogesh.razorpay.common.enums.WebhookEventStatus;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.cglib.core.Local;
 
-import java.sql.SQLType;
 import java.time.LocalDateTime;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 @Entity
 @Table(name = "webhook_event")
+@Getter
+@Setter
+@RequiredArgsConstructor
+@AllArgsConstructor
+@Builder
 public class WebhookEvent extends BaseEntity {
 
     @Id
@@ -33,17 +36,18 @@ public class WebhookEvent extends BaseEntity {
     private Map<String, Object> payload;
 
     @Column(nullable = false)
-    private String targetUl;
+    private String targetUrl;
 
     @Column(nullable = false)
     private String signature;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status",nullable = false)
-    private WebhoolEventStatus status;
+    private WebhookEventStatus status;
 
     @Column(nullable = false)
-    private Integer attempts;
+    @Builder.Default
+    private Integer attempts = 0;
 
     private LocalDateTime nextRetryAt;
 

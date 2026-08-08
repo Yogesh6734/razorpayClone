@@ -30,7 +30,7 @@ public class MerchantWebhookConfig extends BaseEntity {
     private String targetUrl;
 
     @Column(length = 500)
-    private String webhookSecretHash;
+    private String webhookSecret;
 
     @Column(nullable = false)
     private Boolean enabled=true;
@@ -39,6 +39,19 @@ public class MerchantWebhookConfig extends BaseEntity {
     private  String eventTypes;
 
 
+    public boolean isSubscribedToEvent(String eventType) {
+        if (eventTypes == null || eventTypes.isEmpty()) {
+            return true;
+        }
+        String[] events = eventTypes.split(",");
+        for (String event : events) {
+            String trimmed = event.trim();
+            if (trimmed.equalsIgnoreCase(eventType) || trimmed.equalsIgnoreCase("ALL")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
 
 }
